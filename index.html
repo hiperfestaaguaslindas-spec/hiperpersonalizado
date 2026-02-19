@@ -2,7 +2,9 @@
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<title>Hiper Festa | Controle de Balões</title>
+<title>Hiper Festa | Controle Profissional de Balões</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 :root {
@@ -13,55 +15,29 @@
   --cinza-claro: #F4F4F4;
 }
 
-* {
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, sans-serif;
-}
+* { box-sizing: border-box; font-family: Segoe UI, sans-serif; }
 
-body {
-  margin: 0;
-  background: var(--cinza-claro);
-  color: var(--cinza);
-}
+body { margin: 0; background: var(--cinza-claro); color: var(--cinza); }
 
-/* HEADER */
 header {
   background: var(--roxo);
   padding: 20px;
   text-align: center;
+  color: white;
 }
 
-.logo {
-  height: 70px;
-  margin-bottom: 10px;
-}
+.container { max-width: 1200px; margin: auto; padding: 20px; }
 
-header h1 {
-  color: var(--branco);
-  margin: 0;
-}
-
-/* CONTAINER */
-.container {
-  max-width: 1200px;
-  margin: auto;
-  padding: 20px;
-}
-
-/* CARD */
 .card {
-  background: var(--branco);
-  border-radius: 14px;
+  background: white;
   padding: 20px;
+  border-radius: 14px;
   margin-bottom: 20px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 8px 20px rgba(0,0,0,.08);
 }
 
-h2 {
-  color: var(--roxo);
-}
+h2 { color: var(--roxo); }
 
-/* INPUTS */
 input, select {
   width: 100%;
   padding: 10px;
@@ -70,7 +46,6 @@ input, select {
   margin-bottom: 10px;
 }
 
-/* BOTÃO */
 button {
   background: var(--amarelo);
   color: var(--roxo);
@@ -81,11 +56,6 @@ button {
   cursor: pointer;
 }
 
-button:hover {
-  background: #e0b000;
-}
-
-/* ALERTA */
 .alerta {
   background: #fff3cd;
   border-left: 6px solid var(--amarelo);
@@ -94,131 +64,143 @@ button:hover {
   margin-bottom: 10px;
 }
 
-/* TABELA */
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--roxo); color: white; padding: 10px; }
+td { padding: 10px; border-bottom: 1px solid #ddd; }
 
-th {
-  background: var(--roxo);
-  color: var(--branco);
-  padding: 10px;
-}
-
-td {
-  padding: 10px;
-  border-bottom: 1px solid #ddd;
-}
-
-footer {
-  text-align: center;
-  padding: 20px;
-  font-size: 14px;
-  color: #777;
-}
+footer { text-align: center; padding: 20px; color: #777; }
 </style>
 </head>
 
 <body>
 
 <header>
-  <!-- Se quiser embutir a logo depois, a gente faz -->
-  <h1>Hiper Festa • Controle de Balões</h1>
+  <h1>🎈 Hiper Festa — Controle Profissional de Balões</h1>
 </header>
 
 <div class="container">
 
-  <div class="card">
-    <h2>Adicionar Balão</h2>
+<div class="card">
+<h2>Adicionar Balão</h2>
+<input id="codigo" placeholder="Código de barras">
+<input id="marca" placeholder="Marca">
+<select id="tamanho">
+<option>5</option><option>7</option><option>8</option>
+<option>9</option><option>11</option><option>16</option>
+</select>
+<input id="quantidade" type="number" placeholder="Quantidade">
+<button onclick="adicionar()">Salvar</button>
+</div>
 
-    <input id="codigo" placeholder="Código de barras">
-    <input id="marca" placeholder="Marca (ex: São Roque)">
+<div class="card">
+<h2>Filtro por Tamanho</h2>
+<select id="filtro" onchange="listar()">
+<option value="">Todos</option>
+<option>5</option><option>7</option><option>8</option>
+<option>9</option><option>11</option><option>16</option>
+</select>
+</div>
 
-    <select id="tamanho">
-      <option value="5">5"</option>
-      <option value="7">7"</option>
-      <option value="8">8"</option>
-      <option value="9">9"</option>
-      <option value="11">11"</option>
-      <option value="16">16"</option>
-    </select>
+<div class="card">
+<h2>Alertas de Estoque Baixo</h2>
+<div id="alertas"></div>
+</div>
 
-    <input id="quantidade" type="number" placeholder="Quantidade">
-    <button onclick="adicionar()">Salvar</button>
-  </div>
+<div class="card">
+<h2>Estoque Atual</h2>
+<table>
+<thead>
+<tr><th>Marca</th><th>Tamanho</th><th>Quantidade</th></tr>
+</thead>
+<tbody id="tabela"></tbody>
+</table>
+</div>
 
-  <div class="card">
-    <h2>Filtro por tamanho</h2>
-    <select id="filtro" onchange="filtrar()">
-      <option value="">Todos</option>
-      <option value="5">5"</option>
-      <option value="7">7"</option>
-      <option value="8">8"</option>
-      <option value="9">9"</option>
-      <option value="11">11"</option>
-      <option value="16">16"</option>
-    </select>
-  </div>
+<div class="card">
+<h2>Relatório & Previsões</h2>
+<div id="relatorio"></div>
+</div>
 
-  <div class="card">
-    <h2>Estoque Atual</h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Código</th>
-          <th>Marca</th>
-          <th>Tamanho</th>
-          <th>Quantidade</th>
-        </tr>
-      </thead>
-      <tbody id="tabela"></tbody>
-    </table>
-  </div>
+<div class="card">
+<h2>Gráfico por Tamanho</h2>
+<canvas id="grafico"></canvas>
+</div>
 
 </div>
 
 <footer>
-  Hiper Festa © 2026
+Hiper Festa © 2026 — Sistema Inteligente de Estoque
 </footer>
 
 <script>
 let estoque = JSON.parse(localStorage.getItem("estoque")) || [];
+let consumo = JSON.parse(localStorage.getItem("consumo")) || {};
 
 function salvar() {
   localStorage.setItem("estoque", JSON.stringify(estoque));
+  localStorage.setItem("consumo", JSON.stringify(consumo));
 }
 
 function adicionar() {
-  estoque.push({
-    codigo: codigo.value,
-    marca: marca.value,
-    tamanho: tamanho.value,
-    quantidade: Number(quantidade.value)
-  });
+  let t = tamanho.value;
+  let q = Number(quantidade.value);
+
+  estoque.push({ marca: marca.value, tamanho: t, quantidade: q });
+
+  consumo[t] = (consumo[t] || 0) + q;
+
   salvar();
-  listar(estoque);
+  listar();
 }
 
-function listar(lista) {
+function listar() {
   tabela.innerHTML = "";
-  lista.forEach(i => {
-    tabela.innerHTML += `
-      <tr>
-        <td>${i.codigo}</td>
-        <td>${i.marca}</td>
-        <td>${i.tamanho}"</td>
-        <td>${i.quantidade}</td>
-      </tr>`;
+  alertas.innerHTML = "";
+  relatorio.innerHTML = "";
+
+  let filtroT = filtro.value;
+  let totalPorTamanho = {};
+
+  estoque.forEach(i => {
+    if (!filtroT || i.tamanho === filtroT) {
+      tabela.innerHTML += `<tr><td>${i.marca}</td><td>${i.tamanho}"</td><td>${i.quantidade}</td></tr>`;
+    }
+    totalPorTamanho[i.tamanho] = (totalPorTamanho[i.tamanho] || 0) + i.quantidade;
+  });
+
+  Object.keys(totalPorTamanho).forEach(t => {
+    let qtd = totalPorTamanho[t];
+    let media = Math.max(consumo[t] / 30 || 1, 1);
+    let dias = Math.floor(qtd / media);
+
+    if (qtd < 50) {
+      alertas.innerHTML += `<div class="alerta">⚠ Estoque baixo: ${t}" (${qtd} unidades)</div>`;
+    }
+
+    relatorio.innerHTML += `
+    <p><b>${t}"</b> → Estoque: ${qtd} | Consumo médio: ${media.toFixed(1)}/dia |
+    Dura aprox: <b>${dias} dias</b> | Sugestão compra: ${Math.max(100 - qtd,0)}</p>`;
+  });
+
+  gerarGrafico(totalPorTamanho);
+}
+
+function gerarGrafico(dados) {
+  if (window.chart) window.chart.destroy();
+  window.chart = new Chart(document.getElementById("grafico"), {
+    type: "bar",
+    data: {
+      labels: Object.keys(dados),
+      datasets: [{
+        label: "Quantidade em estoque",
+        data: Object.values(dados),
+        backgroundColor: "#6A2C91"
+      }]
+    }
   });
 }
 
-function filtrar() {
-  if (!filtro.value) listar(estoque);
-  else listar(estoque.filter(i => i.tamanho === filtro.value));
-}
-
-listar(estoque);
+listar();
 </script>
 
 </body>
